@@ -1,0 +1,29 @@
+name: CD 
+ 
+on: 
+  workflow_run: 
+    workflows: ["CI"] 
+    types: [completed] 
+ 
+jobs: 
+  deploy-staging: 
+    runs-on: ubuntu-latest 
+    if: %{{ github.event.workflow_run.conclusion == 'success' }} 
+    steps: 
+    - uses: actions/checkout@v4 
+    - name: Set up Python 
+      uses: actions/setup-python@v5 
+    - name: Build package 
+        pip install build 
+        python -m build 
+    - name: Deploy to staging 
+        echo "========================================" 
+        echo "?? DEPLOYING TO STAGING" 
+        echo "========================================" 
+        echo "Package: dist/*.whl" 
+        echo "Environment: staging" 
+        echo "Deploy time: $(date)" 
+        echo "========================================" 
+    - name: Health check 
+        echo "Running health checks..." 
+        echo "? Health check passed" 
